@@ -19,7 +19,7 @@ import { ExecutionResult } from '@/lib/types'
 import { DeepPartial } from 'ai'
 import { experimental_useObject as useObject } from 'ai/react'
 import { usePostHog } from 'posthog-js/react'
-import { SetStateAction, useEffect, useState } from 'react'
+import { SetStateAction, useEffect, useRef, useState } from 'react'
 import { useLocalStorage } from 'usehooks-ts'
 
 export default function Home() {
@@ -37,6 +37,8 @@ export default function Home() {
 
   const posthog = usePostHog()
 
+  const focus = useRef<HTMLTextAreaElement>()
+  
   const [result, setResult] = useState<ExecutionResult>()
   const [messages, setMessages] = useState<Message[]>([])
   const [fragment, setFragment] = useState<DeepPartial<FragmentSchema>>()
@@ -284,6 +286,8 @@ export default function Home() {
     setCurrentPreview({ fragment: undefined, result: undefined })
   }
 
+  
+
   return (
     <main className="flex min-h-screen max-h-screen">
       {supabase && (
@@ -326,6 +330,7 @@ export default function Home() {
             isMultiModal={currentModel?.multiModal || false}
             files={files}
             handleFileChange={handleFileChange}
+            focus={focus}
           >
             <ChatPicker
               templates={templates}
@@ -355,7 +360,9 @@ export default function Home() {
           fragment={fragment}
           result={result as ExecutionResult}
           onClose={() => setFragment(undefined)}
-        />
+          onCodeSelect={setChatInput} 
+          focus={focus} 
+          />
       </div>
     </main>
   )

@@ -27,6 +27,7 @@ export function ChatInput({
   files,
   handleFileChange,
   children,
+  focus,
 }: {
   retry: () => void
   isErrored: boolean
@@ -41,6 +42,7 @@ export function ChatInput({
   files: File[]
   handleFileChange: (change: SetStateAction<File[]>) => void
   children: React.ReactNode
+  focus: any
 }) {
   function handleFileInput(e: React.ChangeEvent<HTMLInputElement>) {
     handleFileChange((prev) => {
@@ -186,6 +188,7 @@ export function ChatInput({
             autoFocus={true}
             minRows={1}
             maxRows={5}
+            ref={focus}
             className="text-normal px-3 resize-none ring-0 bg-inherit w-full m-0 outline-none"
             required={true}
             placeholder="Describe your app..."
