@@ -251,3 +251,11 @@ npm run build
 ## Contributing
 
 As an open-source project, we welcome contributions from the community. If you are experiencing any bugs or want to add some improvements, please feel free to open an issue or pull request.
+
+
+<!--  -->
+Implemented a seamless "right-click to append code" feature that allows users to:
+- Select any portion of generated code in the **Code tab**
+- Right-click to open a context menu with **"Append to Chat"**
+- See the context immediately and edit/remove it before sending
+

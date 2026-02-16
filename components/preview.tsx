@@ -13,8 +13,8 @@ import { FragmentSchema } from '@/lib/schema'
 import { getTemplateId } from '@/lib/templates'
 import { ExecutionResult, ExecutionResultWeb } from '@/lib/types'
 import { DeepPartial } from 'ai'
-import { ChevronsRight, LoaderCircle } from 'lucide-react'
-import { Dispatch, SetStateAction } from 'react'
+import { ChevronsRight, LoaderCircle, PenLine } from 'lucide-react'
+import { Dispatch, SetStateAction, useCallback, useEffect, useState } from 'react'
 
 export function Preview({
   teamID,
@@ -26,16 +26,20 @@ export function Preview({
   fragment,
   result,
   onClose,
+  onCodeSelect ,
+  focus ,
 }: {
-  teamID: string | undefined
-  accessToken: string | undefined
-  selectedTab: 'code' | 'fragment'
-  onSelectedTabChange: Dispatch<SetStateAction<'code' | 'fragment'>>
-  isChatLoading: boolean
-  isPreviewLoading: boolean
-  fragment?: DeepPartial<FragmentSchema>
-  result?: ExecutionResult
-  onClose: () => void
+    teamID: string | undefined
+    accessToken: string | undefined
+    selectedTab: 'code' | 'fragment'
+    onSelectedTabChange: Dispatch<SetStateAction<'code' | 'fragment'>>
+    isChatLoading: boolean
+    isPreviewLoading: boolean
+    fragment?: DeepPartial<FragmentSchema>
+    result?: ExecutionResult
+    onClose: () => void
+    onCodeSelect?: (code: string) => void 
+    focus: any
 }) {
   if (!fragment) {
     return null
@@ -44,6 +48,50 @@ export function Preview({
   const isLinkAvailable =
     result?.template &&
     getTemplateId(result?.template!) !== 'code-interpreter-v1'
+
+  const [contextMenu, setContextMenu] = useState<{ x: number; y: number; code: string } | null>(null);
+
+  const handleContextMenu = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    
+    if (!onCodeSelect || selectedTab !== 'code') return;
+    
+    const selection = window.getSelection()?.toString().trim();
+    if (selection && selection.length > 10) {
+      setContextMenu({
+        x: 0,
+        y: e.clientY,
+        code: selection
+      });
+    }
+  }, [onCodeSelect, selectedTab]);
+
+  const handleAppendToChat = () => {
+    if (!contextMenu?.code || !onCodeSelect) {
+      return;
+    }
+
+      const formattedCodeBlock = `
+    \`\`\`
+    ${contextMenu.code}
+    \`\`\`
+    `;
+
+    onCodeSelect(formattedCodeBlock);
+
+    setContextMenu(null);
+
+    focus.current?.focus();
+  };
+
+  const closeContextMenu = () => setContextMenu(null);
+
+  useEffect(() => {
+    const handleClick = () => closeContextMenu();
+    window.addEventListener('click', handleClick);
+    return () => window.removeEventListener('click', handleClick);
+  }, []);
+
 
   return (
     <div className="absolute md:relative z-10 top-0 left-0 shadow-2xl md:rounded-tl-3xl md:rounded-bl-3xl md:border-l md:border-y bg-popover h-full w-full overflow-auto">
@@ -115,17 +163,32 @@ export function Preview({
         {fragment && (
           <div className="overflow-y-auto w-full h-full">
             <TabsContent value="code" className="h-full">
-              {fragment.code && fragment.file_path && (
-                <FragmentCode
-                  files={[
-                    {
-                      name: fragment.file_path,
-                      content: fragment.code,
-                    },
-                  ]}
-                />
-              )}
+              <div
+                onContextMenu={handleContextMenu}
+                className="h-full w-full relative"
+              >
+                {fragment.code && fragment.file_path && (
+                  <FragmentCode files={[{ name: fragment.file_path, content: fragment.code }]} />
+                )}
+
+                {contextMenu && (
+                  <div
+                    className="absolute z-50 bg-popover left-0 border rounded-md shadow-lg py-1 min-w-[160px]"
+                    style={{ top: contextMenu.y, left: contextMenu.x }}
+                    onClick={(e) => e.stopPropagation()} 
+                  >
+                    <button
+                      onClick={handleAppendToChat}
+                      className="w-full flex items-center gap-1 text-left px-4 py-2 text-sm hover:bg-accent focus:bg-accent outline-none"
+                    >
+                      Append to Chat
+                      <PenLine />
+                    </button>
+                  </div>
+                )}
+              </div>
             </TabsContent>
+
             <TabsContent value="fragment" className="h-full">
               {result && <FragmentPreview result={result as ExecutionResult} />}
             </TabsContent>

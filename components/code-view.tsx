@@ -16,7 +16,7 @@ export function CodeView({ code, lang }: { code: string; lang: string }) {
 
   return (
     <pre
-      className="p-4 pt-2"
+      className="p-4 pt-2 selection:bg-blue-200 dark:selection:bg-blue-900/50"
       style={{
         fontSize: 12,
         backgroundColor: 'transparent',
